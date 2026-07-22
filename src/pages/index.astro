@@ -1,0 +1,115 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const year = new Date().getFullYear();
+---
+
+<BaseLayout>
+  <div class="site-shell">
+    <header class="site-header" aria-label="主导航">
+      <a class="wordmark" href="/" aria-label="Coisinic 首页">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>COISINIC</span>
+      </a>
+      <nav>
+        <a href="#projects">项目</a>
+        <a href="#about">关于</a>
+        <a href="#contact">联系</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Independent maker · Web & tools</p>
+          <h1 id="hero-title">把复杂的问题，<br /><em>做成顺手的<br class="mobile-break" />工具。</em></h1>
+          <p class="hero-intro">
+            这里记录我正在构建的项目、技术实验，以及那些值得长期维护的小工具。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://cube.coisinic.com">体验盲拧训练器</a>
+            <a class="button button-quiet" href="https://github.com/caizilong" rel="me noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="hero-object" aria-label="由九个方块构成的抽象魔方图形">
+          <div class="cube-grid" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <p><strong>现在</strong><span>构建清晰、快速、可长期使用的 Web 产品。</span></p>
+        </div>
+      </section>
+
+      <section class="projects section-rule" id="projects" aria-labelledby="projects-title">
+        <div class="section-heading">
+          <p class="section-number">01 / PROJECTS</p>
+          <h2 id="projects-title">正在做的项目</h2>
+        </div>
+
+        <article class="project-card">
+          <div class="project-index" aria-hidden="true">01</div>
+          <div class="project-copy">
+            <div class="project-title-row">
+              <h3>三阶盲拧编码训练器</h3>
+              <span class="status"><i></i>持续维护</span>
+            </div>
+            <p>
+              面向三阶魔方盲拧训练的浏览器工具。输入或随机生成打乱，独立完成编码，再核对棱块、角块、奇偶、翻棱与扭角分析。
+            </p>
+            <ul class="tag-list" aria-label="项目技术">
+              <li>React</li>
+              <li>Vinext</li>
+              <li>Cloudflare Workers</li>
+            </ul>
+          </div>
+          <a class="project-link" href="https://cube.coisinic.com" aria-label="打开三阶盲拧编码训练器">打开项目 <span>↗</span></a>
+        </article>
+
+        <div class="project-placeholder">
+          <p>更多项目正在整理</p>
+          <span>02 —</span>
+        </div>
+      </section>
+
+      <section class="about section-rule" id="about" aria-labelledby="about-title">
+        <div class="section-heading">
+          <p class="section-number">02 / APPROACH</p>
+          <h2 id="about-title">我在意的事</h2>
+        </div>
+        <div class="principles">
+          <article>
+            <span>01</span>
+            <h3>先解决真实问题</h3>
+            <p>从具体使用场景出发，避免为了技术而堆叠技术。</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>让界面保持安静</h3>
+            <p>清晰的层级、可靠的反馈，以及恰到好处的细节。</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>为长期维护设计</h3>
+            <p>偏爱简单、可验证、出现问题时容易回滚的系统。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact section-rule" id="contact" aria-labelledby="contact-title">
+        <p class="section-number">03 / CONTACT</p>
+        <div>
+          <h2 id="contact-title">想聊聊一个想法？</h2>
+          <p>可以从 GitHub 找到我，也可以先看看我正在维护的项目。</p>
+        </div>
+        <a class="button button-primary" href="https://github.com/caizilong" rel="me noreferrer">前往 GitHub ↗</a>
+      </section>
+    </main>
+
+    <footer>
+      <span>© {year} Coisinic</span>
+      <span>Built carefully · Served from the edge</span>
+    </footer>
+  </div>
+</BaseLayout>
