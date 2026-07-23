@@ -1,0 +1,49 @@
+---
+import type { BlogPost } from "../lib/posts";
+import { formatPostDate, toIsoDate } from "../lib/posts";
+
+interface Props {
+  post: BlogPost;
+  index: number;
+  featured?: boolean;
+}
+
+const { post, index, featured = false } = Astro.props;
+const { frontmatter, slug } = post;
+const searchText = [
+  frontmatter.title,
+  frontmatter.description,
+  frontmatter.category,
+  ...frontmatter.tags,
+]
+  .join(" ")
+  .toLocaleLowerCase("zh-CN");
+---
+
+<article
+  class:list={["note-card", { "note-card-featured": featured }]}
+  data-note-card
+  data-search={searchText}
+  data-tags={frontmatter.tags.join("|")}
+  data-accent={frontmatter.accent ?? "orange"}
+>
+  <div class="note-card-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</div>
+  <div class="note-card-body">
+    <div class="note-card-meta">
+      <span>{frontmatter.category}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={toIsoDate(frontmatter.date)}>{formatPostDate(frontmatter.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{frontmatter.readingTime}</span>
+    </div>
+    <h2><a href={`/blog/${slug}/`}>{frontmatter.title}</a></h2>
+    <p>{frontmatter.description}</p>
+    <ul class="note-card-tags" aria-label="文章标签">
+      {frontmatter.tags.map((tag) => <li>#{tag}</li>)}
+    </ul>
+  </div>
+  <a class="note-card-arrow" href={`/blog/${slug}/`} aria-label={`阅读《${frontmatter.title}》`}>
+    <span>阅读笔记</span>
+    <i aria-hidden="true">↗</i>
+  </a>
+</article>

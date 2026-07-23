@@ -1,0 +1,203 @@
+---
+import type { GetStaticPaths } from "astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatPostDate, getAllPosts, toIsoDate } from "../../lib/posts";
+
+export const getStaticPaths = (() =>
+  getAllPosts().map((post) => ({
+    params: { slug: post.slug },
+  }))) satisfies GetStaticPaths;
+
+const posts = getAllPosts();
+const postIndex = posts.findIndex((item) => item.slug === Astro.params.slug);
+const post = posts[postIndex];
+
+if (!post) {
+  return Astro.redirect("/404");
+}
+
+const { Content } = post;
+const { frontmatter } = post;
+const headings = post.getHeadings().filter((heading) => heading.depth === 2 || heading.depth === 3);
+const olderPost = posts[postIndex + 1];
+const newerPost = posts[postIndex - 1];
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const publishedTime = toIsoDate(frontmatter.date);
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: frontmatter.title,
+  description: frontmatter.description,
+  datePublished: publishedTime,
+  dateModified: toIsoDate(frontmatter.updated ?? frontmatter.date),
+  mainEntityOfPage: canonicalURL.href,
+  author: {
+    "@type": "Person",
+    name: "Coisinic",
+    url: Astro.site?.href,
+  },
+};
+---
+
+<BaseLayout
+  title={`${frontmatter.title} — Coisinic`}
+  description={frontmatter.description}
+  pageType="article"
+  publishedTime={publishedTime}
+>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress"></span></div>
+  <div class="site-shell article-shell">
+    <SiteHeader />
+
+    <main id="main">
+      <article>
+        <header class="article-header" data-accent={frontmatter.accent ?? "orange"}>
+          <a class="article-back" href="/blog/">← 返回全部笔记</a>
+          <div class="article-kicker">
+            <span>{frontmatter.category}</span>
+            <span aria-hidden="true">/</span>
+            <span>NOTE {String(posts.length - postIndex).padStart(2, "0")}</span>
+          </div>
+          <h1>{frontmatter.title}</h1>
+          <p class="article-deck">{frontmatter.description}</p>
+          <div class="article-meta">
+            <div>
+              <span>发布于</span>
+              <time datetime={publishedTime}>{formatPostDate(frontmatter.date)}</time>
+            </div>
+            {frontmatter.updated && (
+              <div>
+                <span>更新于</span>
+                <time datetime={toIsoDate(frontmatter.updated)}>{formatPostDate(frontmatter.updated)}</time>
+              </div>
+            )}
+            <div>
+              <span>阅读时间</span>
+              <strong>{frontmatter.readingTime}</strong>
+            </div>
+          </div>
+          <ul class="article-tags" aria-label="文章标签">
+            {frontmatter.tags.map((tag) => <li>#{tag}</li>)}
+          </ul>
+        </header>
+
+        <div class="article-layout">
+          <aside class="article-aside">
+            <div class="article-aside-inner">
+              <p>本页目录</p>
+              <nav aria-label="文章目录">
+                {headings.map((heading) => (
+                  <a href={`#${heading.slug}`} data-depth={heading.depth}>{heading.text}</a>
+                ))}
+              </nav>
+              <button class="copy-link" id="copy-link" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"></path>
+                  <path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"></path>
+                </svg>
+                <span>复制文章链接</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="prose" data-article-body>
+            <Content />
+          </div>
+        </div>
+      </article>
+
+      <nav class="post-pagination" aria-label="相邻文章">
+        {olderPost ? (
+          <a class="post-pagination-older" href={`/blog/${olderPost.slug}/`}>
+            <span>上一篇</span>
+            <strong>{olderPost.frontmatter.title}</strong>
+            <i aria-hidden="true">←</i>
+          </a>
+        ) : <span></span>}
+        {newerPost ? (
+          <a class="post-pagination-newer" href={`/blog/${newerPost.slug}/`}>
+            <span>下一篇</span>
+            <strong>{newerPost.frontmatter.title}</strong>
+            <i aria-hidden="true">→</i>
+          </a>
+        ) : <span></span>}
+      </nav>
+    </main>
+
+    <SiteFooter />
+  </div>
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script>
+    const progress = document.querySelector<HTMLElement>("#reading-progress");
+    const articleBody = document.querySelector<HTMLElement>("[data-article-body]");
+    const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>(".article-aside nav a")];
+    const copyLink = document.querySelector<HTMLButtonElement>("#copy-link");
+
+    const updateProgress = () => {
+      if (!progress || !articleBody) return;
+      const start = articleBody.offsetTop;
+      const distance = articleBody.offsetHeight - window.innerHeight;
+      const value = distance <= 0 ? 1 : Math.min(1, Math.max(0, (window.scrollY - start + 120) / distance));
+      progress.style.transform = `scaleX(${value})`;
+    };
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+
+    if ("IntersectionObserver" in window) {
+      const headingObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            tocLinks.forEach((link) => {
+              link.classList.toggle("active", link.hash === `#${entry.target.id}`);
+            });
+          });
+        },
+        { rootMargin: "-20% 0px -70% 0px" },
+      );
+
+      tocLinks.forEach((link) => {
+        const heading = document.querySelector<HTMLElement>(link.hash);
+        if (heading) headingObserver.observe(heading);
+      });
+    }
+
+    copyLink?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        const label = copyLink.querySelector("span");
+        if (label) label.textContent = "链接已复制";
+        window.setTimeout(() => {
+          if (label) label.textContent = "复制文章链接";
+        }, 1800);
+      } catch {
+        window.prompt("复制文章链接：", window.location.href);
+      }
+    });
+
+    document.querySelectorAll<HTMLElement>(".prose pre").forEach((codeBlock) => {
+      const code = codeBlock.querySelector("code");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-code";
+      button.textContent = "复制";
+      button.setAttribute("aria-label", "复制代码");
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code?.textContent ?? "");
+          button.textContent = "已复制";
+          window.setTimeout(() => (button.textContent = "复制"), 1600);
+        } catch {
+          window.prompt("复制代码：", code?.textContent ?? "");
+        }
+      });
+      codeBlock.append(button);
+    });
+  </script>
+</BaseLayout>

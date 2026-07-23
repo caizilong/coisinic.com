@@ -17,6 +17,27 @@ pnpm check
 pnpm deploy:dry-run
 ```
 
+## Writing a note
+
+Blog posts live in `src/content/blog` as Markdown files. Copy an existing post, rename the file to the URL slug you want, and update its frontmatter:
+
+```yaml
+---
+title: "文章标题"
+description: "一句话摘要"
+date: "2026-07-23"
+category: "Web 开发"
+tags:
+  - Astro
+  - 前端
+readingTime: "6 分钟"
+featured: false
+accent: orange
+---
+```
+
+`accent` accepts `orange`, `green`, or `yellow`. The blog index, article route, RSS feed, and sitemap are generated automatically during the build.
+
 ## Deployment
 
 Local interactive deployments use Wrangler login:

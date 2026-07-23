@@ -1,0 +1,139 @@
+---
+import BlogCard from "../../components/BlogCard.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getAllPosts, getAllTags } from "../../lib/posts";
+
+const posts = getAllPosts();
+const tags = getAllTags(posts);
+---
+
+<BaseLayout
+  title="笔记 — Coisinic"
+  description="Coisinic 的个人博客，记录 Web 开发、工程实践、学习方法和独立开发过程中的思考。"
+>
+  <div class="site-shell blog-shell">
+    <SiteHeader />
+
+    <main id="main">
+      <section class="blog-hero" aria-labelledby="blog-title">
+        <div>
+          <p class="eyebrow">Notes / Learn in public</p>
+          <h1 id="blog-title">写下来，<br /><em>才算真正学会。</em></h1>
+        </div>
+        <div class="blog-hero-aside">
+          <p>记录技术细节、项目复盘与学习过程。这里没有速成答案，只有经过实践后留下的路径。</p>
+          <dl aria-label="博客概览">
+            <div>
+              <dt>{String(posts.length).padStart(2, "0")}</dt>
+              <dd>篇笔记</dd>
+            </div>
+            <div>
+              <dt>{String(tags.length).padStart(2, "0")}</dt>
+              <dd>个标签</dd>
+            </div>
+            <div>
+              <dt>2026</dt>
+              <dd>开始记录</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="notes-section section-rule" aria-labelledby="notes-title">
+        <div class="notes-heading">
+          <div>
+            <p class="section-number">01 / ALL NOTES</p>
+            <h2 id="notes-title">全部笔记</h2>
+          </div>
+          <label class="notes-search">
+            <span class="sr-only">搜索笔记</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4 4"></path>
+            </svg>
+            <input id="notes-search" type="search" placeholder="搜索标题、内容或标签…" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="notes-toolbar">
+          <div class="tag-filters" aria-label="按标签筛选">
+            <button class="tag-filter active" type="button" data-filter="all" aria-pressed="true">全部</button>
+            {tags.map((tag) => (
+              <button class="tag-filter" type="button" data-filter={tag} aria-pressed="false">{tag}</button>
+            ))}
+          </div>
+          <p class="notes-count" aria-live="polite"><strong id="notes-count">{posts.length}</strong> 篇笔记</p>
+        </div>
+
+        <div class="notes-list" id="notes-list">
+          {posts.map((post, index) => (
+            <BlogCard post={post} index={index} featured={index === 0} />
+          ))}
+        </div>
+
+        <div class="notes-empty" id="notes-empty" hidden>
+          <span aria-hidden="true">⌕</span>
+          <h2>没有找到相关笔记</h2>
+          <p>换一个关键词或标签试试。</p>
+        </div>
+      </section>
+
+      <aside class="rss-callout" aria-label="订阅博客">
+        <div>
+          <p class="section-number">RSS / QUIETLY UPDATED</p>
+          <h2>不追热点，<br />只持续更新。</h2>
+        </div>
+        <p>如果你也喜欢通过阅读器安静地获取更新，可以订阅本站的 RSS。</p>
+        <a class="button button-primary" href="/rss.xml">订阅 RSS ↗</a>
+      </aside>
+    </main>
+
+    <SiteFooter />
+  </div>
+
+  <script>
+    const searchInput = document.querySelector<HTMLInputElement>("#notes-search");
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-note-card]")];
+    const filters = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+    const count = document.querySelector<HTMLElement>("#notes-count");
+    const empty = document.querySelector<HTMLElement>("#notes-empty");
+    let activeTag = "all";
+
+    const normalize = (value: string) => value.trim().toLocaleLowerCase("zh-CN");
+
+    const updateResults = () => {
+      const query = normalize(searchInput?.value ?? "");
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const searchText = normalize(card.dataset.search ?? "");
+        const cardTags = (card.dataset.tags ?? "").split("|");
+        const matchesQuery = !query || searchText.includes(query);
+        const matchesTag = activeTag === "all" || cardTags.includes(activeTag);
+        const isVisible = matchesQuery && matchesTag;
+
+        card.hidden = !isVisible;
+        if (isVisible) visibleCount += 1;
+      });
+
+      if (count) count.textContent = String(visibleCount);
+      if (empty) empty.hidden = visibleCount !== 0;
+    };
+
+    searchInput?.addEventListener("input", updateResults);
+
+    filters.forEach((filter) => {
+      filter.addEventListener("click", () => {
+        activeTag = filter.dataset.filter ?? "all";
+        filters.forEach((item) => {
+          const isActive = item === filter;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
+        });
+        updateResults();
+      });
+    });
+  </script>
+</BaseLayout>

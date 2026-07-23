@@ -1,22 +1,15 @@
 ---
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatPostDate, getAllPosts, toIsoDate } from "../lib/posts";
 
-const year = new Date().getFullYear();
+const recentPosts = getAllPosts().slice(0, 3);
 ---
 
 <BaseLayout>
   <div class="site-shell">
-    <header class="site-header" aria-label="主导航">
-      <a class="wordmark" href="/" aria-label="Coisinic 首页">
-        <span class="wordmark-mark" aria-hidden="true"></span>
-        <span>COISINIC</span>
-      </a>
-      <nav>
-        <a href="#projects">项目</a>
-        <a href="#about">关于</a>
-        <a href="#contact">联系</a>
-      </nav>
-    </header>
+    <SiteHeader />
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
@@ -24,11 +17,11 @@ const year = new Date().getFullYear();
           <p class="eyebrow">Independent maker · Web & tools</p>
           <h1 id="hero-title">把复杂的问题，<br /><em>做成顺手的<br class="mobile-break" />工具。</em></h1>
           <p class="hero-intro">
-            这里记录我正在构建的项目、技术实验，以及那些值得长期维护的小工具。
+            这里记录我正在构建的项目、学习笔记，以及那些值得长期维护的小工具。
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="https://cube.coisinic.com">体验盲拧训练器</a>
-            <a class="button button-quiet" href="https://github.com/caizilong" rel="me noreferrer">GitHub ↗</a>
+            <a class="button button-quiet" href="/blog/">浏览学习笔记 →</a>
           </div>
         </div>
 
@@ -73,9 +66,36 @@ const year = new Date().getFullYear();
         </div>
       </section>
 
+      <section class="home-notes section-rule" id="notes" aria-labelledby="home-notes-title">
+        <div class="section-heading section-heading-action">
+          <div>
+            <p class="section-number">02 / NOTES</p>
+            <h2 id="home-notes-title">最近写下的</h2>
+          </div>
+          <a href="/blog/">查看全部笔记 <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="home-note-grid">
+          {recentPosts.map((post, index) => (
+            <article data-accent={post.frontmatter.accent ?? "orange"}>
+              <div class="home-note-meta">
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <time datetime={toIsoDate(post.frontmatter.date)}>{formatPostDate(post.frontmatter.date)}</time>
+              </div>
+              <p class="home-note-category">{post.frontmatter.category}</p>
+              <h3><a href={`/blog/${post.slug}/`}>{post.frontmatter.title}</a></h3>
+              <p>{post.frontmatter.description}</p>
+              <a class="home-note-link" href={`/blog/${post.slug}/`} aria-label={`阅读《${post.frontmatter.title}》`}>
+                阅读笔记 <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section class="about section-rule" id="about" aria-labelledby="about-title">
         <div class="section-heading">
-          <p class="section-number">02 / APPROACH</p>
+          <p class="section-number">03 / APPROACH</p>
           <h2 id="about-title">我在意的事</h2>
         </div>
         <div class="principles">
@@ -98,7 +118,7 @@ const year = new Date().getFullYear();
       </section>
 
       <section class="contact section-rule" id="contact" aria-labelledby="contact-title">
-        <p class="section-number">03 / CONTACT</p>
+        <p class="section-number">04 / CONTACT</p>
         <div>
           <h2 id="contact-title">想聊聊一个想法？</h2>
           <p>可以从 GitHub 找到我，也可以先看看我正在维护的项目。</p>
@@ -107,9 +127,6 @@ const year = new Date().getFullYear();
       </section>
     </main>
 
-    <footer>
-      <span>© {year} Coisinic</span>
-      <span>Built carefully · Served from the edge</span>
-    </footer>
+    <SiteFooter />
   </div>
 </BaseLayout>

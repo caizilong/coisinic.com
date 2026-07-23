@@ -1,0 +1,17 @@
+---
+const pathname = Astro.url.pathname;
+const isBlog = pathname.startsWith("/blog");
+---
+
+<header class="site-header" aria-label="主导航">
+  <a class="wordmark" href="/" aria-label="Coisinic 首页">
+    <span class="wordmark-mark" aria-hidden="true"></span>
+    <span>COISINIC</span>
+  </a>
+  <nav aria-label="站点导航">
+    <a href="/#projects">项目</a>
+    <a href="/blog/" class:list={{ active: isBlog }} aria-current={isBlog ? "page" : undefined}>笔记</a>
+    <a href="/#about">关于</a>
+    <a href="/#contact">联系</a>
+  </nav>
+</header>
